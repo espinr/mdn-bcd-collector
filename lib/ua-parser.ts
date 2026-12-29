@@ -58,6 +58,15 @@ const parseUA = (userAgent: string, browsers: Browsers): ParsedUserAgent => {
     data.browser.name = ua.browser.name;
     data.os.name = ua.os.name || "";
     data.os.version = ua.os.version || "";
+
+    // OS detection for legacy OpenHarmony user agents, which are compatible with Android
+    const legacyOpenHarmony = userAgent.match(
+      /Android\s+[^; )]+;\s*OpenHarmony\s+([^ )]+)/i,
+    );
+    if (legacyOpenHarmony) {
+      data.os.name = "OpenHarmony";
+      data.os.version = legacyOpenHarmony[1];
+    }
   }
 
   data.browser.id = data.browser.id.replace("mobile_", "");
@@ -80,7 +89,14 @@ const parseUA = (userAgent: string, browsers: Browsers): ParsedUserAgent => {
   }
 
   const os = data.os.name.toLowerCase();
-  if (os === "android" && data.browser.id !== "oculus") {
+  if (
+    ua.engine.name === "ArkWeb" &&
+    os === "openharmony" &&
+    /ArkWeb\/[^ ]+(?: Mobile)?\s*$/.test(userAgent)
+  ) {
+    data.browser = {id: "webview_openharmony", name: "WebView OpenHarmony"};
+    data.fullVersion = ua.engine.version || "0";
+  } else if (os === "android" && data.browser.id !== "oculus") {
     data.browser.id += "_android";
     data.browser.name += " Android";
 
@@ -105,7 +121,9 @@ const parseUA = (userAgent: string, browsers: Browsers): ParsedUserAgent => {
 
   data.fullVersion = data.fullVersion || ua.browser.version || "0";
 
-  if (RUNTIME_IDS_WITH_PATCH_VERSIONING.has(data.browser.id)) {
+  if (data.browser.id === "webview_openharmony") {
+    data.version = `${getMajorVersion(data.fullVersion)}.0`;
+  } else if (RUNTIME_IDS_WITH_PATCH_VERSIONING.has(data.browser.id)) {
     data.version = data.fullVersion;
   } else {
     data.version = getMajorMinorVersion(data.fullVersion);

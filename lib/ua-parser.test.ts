@@ -35,6 +35,10 @@ const browsers = {
     name: "WebView Android",
     releases: {1.1: {}, 4.4: {}, "4.4.3": {}, 37: {}, 86: {}},
   },
+  webview_openharmony: {
+    name: "WebView OpenHarmony",
+    releases: {"5.0": {}, "6.0": {}, "7.0": {}},
+  },
 };
 
 describe("getMajorMinorVersion", () => {
@@ -596,5 +600,165 @@ describe("parseUA", () => {
       os: {name: "", version: ""},
       inBcd: undefined,
     });
+  });
+
+  it("OpenHarmony WebView PC 6.1.0.123", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (PC; OpenHarmony 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.1.0.123",
+        browsers,
+      ),
+      {
+        browser: {id: "webview_openharmony", name: "WebView OpenHarmony"},
+        version: "6.0",
+        fullVersion: "6.1.0.123",
+        os: {name: "OpenHarmony", version: "6.1"},
+        inBcd: true,
+      },
+    );
+  });
+
+  it("OpenHarmony WebView Phone 4.1.6.1 (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Phone; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile",
+        browsers,
+      ),
+      {
+        browser: {id: "webview_openharmony", name: "WebView OpenHarmony"},
+        version: "4.0",
+        fullVersion: "4.1.6.1",
+        os: {name: "OpenHarmony", version: "5.0"},
+        inBcd: false,
+      },
+    );
+  });
+
+  it("OpenHarmony WebView Wearable 6.0.0.112", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Wearable; OpenHarmony 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.0.0.112",
+        browsers,
+      ),
+      {
+        browser: {id: "webview_openharmony", name: "WebView OpenHarmony"},
+        version: "6.0",
+        fullVersion: "6.0.0.112",
+        os: {name: "OpenHarmony", version: "6.0"},
+        inBcd: true,
+      },
+    );
+  });
+
+  it("OpenHarmony WebView Tablet 4.1.6.1 (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Tablet; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1",
+        browsers,
+      ),
+      {
+        browser: {id: "webview_openharmony", name: "WebView OpenHarmony"},
+        version: "4.0",
+        fullVersion: "4.1.6.1",
+        os: {name: "OpenHarmony", version: "5.0"},
+        inBcd: false,
+      },
+    );
+  });
+
+  it("Huawei Browser on OpenHarmony 6.1 (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Phone; OpenHarmony 6.1; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.1.0.117 Mobile HuaweiBrowser/6.1.4.321",
+        browsers,
+      ),
+      {
+        browser: {id: "huawei_browser", name: "Huawei Browser"},
+        version: "6.1",
+        fullVersion: "6.1.4.321",
+        os: {name: "OpenHarmony", version: "6.1"},
+        inBcd: undefined,
+      },
+    );
+  });
+
+  it("WeChat on OpenHarmony based on ArkWeb (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Phone; OpenHarmony 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.0.0.46SP3 Mobile MicroMessenger/8.0.22.39(0xf3801627) Weixin NetType/WIFI Language/zh_CN MMWEBID/3920 MMWEBSDK/202609080003 XWEB/1320235",
+        browsers,
+      ),
+      {
+        browser: {id: "wechat", name: "WeChat"},
+        version: "8.0",
+        fullVersion: "8.0.22.39",
+        os: {name: "OpenHarmony", version: "6.0"},
+        inBcd: undefined,
+      },
+    );
+  });
+
+  it("Quark on OpenHarmony based on ArkWeb (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (phone; Android 13; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile Quark/7.v",
+        browsers,
+      ),
+      {
+        browser: {id: "quark", name: "Quark"},
+        version: "7.v",
+        fullVersion: "7.v",
+        os: {name: "OpenHarmony", version: "5.0"},
+        inBcd: undefined,
+      },
+    );
+  });
+
+  it("UC Browser on Android based on ArkWeb (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (tablet; Android 12; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile UCBrowser/17.1.8.1349",
+        browsers,
+      ),
+      {
+        browser: {id: "ucbrowser", name: "UCBrowser"},
+        version: "17.1",
+        fullVersion: "17.1.8.1349",
+        os: {name: "OpenHarmony", version: "5.0"},
+        inBcd: undefined,
+      },
+    );
+  });
+
+  it("QQ Browser on OpenHarmony (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Phone; OpenHarmony 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.1.0.120 Mobile MQQBrowser/5.3",
+        browsers,
+      ),
+      {
+        browser: {id: "qqbrowser", name: "QQBrowser"},
+        version: "5.3",
+        fullVersion: "5.3",
+        os: {name: "OpenHarmony", version: "6.1"},
+        inBcd: undefined,
+      },
+    );
+  });
+
+  it("Baidu app on OpenHarmony based on ArkWeb (not in BCD)", () => {
+    assert.deepEqual(
+      parseUA(
+        "Mozilla/5.0 (Phone; OpenHarmony 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.1.0.120 Mobile bd_dvt/0 SP-engine/3.62.0 bdapp/1.0 (baiduboxapp; baiduboxapp) baiduboxapp/15.76.0.11 (Baidu; P5 6.1.0.135) NABar/1.0",
+        browsers,
+      ),
+      {
+        browser: {id: "baidu", name: "Baidu"},
+        version: "15.76",
+        fullVersion: "15.76.0.11",
+        os: {name: "OpenHarmony", version: "6.1"},
+        inBcd: undefined,
+      },
+    );
   });
 });
